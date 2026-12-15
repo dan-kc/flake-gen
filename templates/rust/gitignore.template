@@ -7,7 +7,3 @@ target/
 # Logs
 logs/
 *.log
-
-# PID files
-.lspmux.pid
-.lspmux.port

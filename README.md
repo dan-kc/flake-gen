@@ -3,13 +3,12 @@
 `flake-gen` is a Nix flake generator for quickly bootstrapping development environments.
 
 - **Dev Shell Centric:** Language servers and formatters are included directly within the generated development shell
-- **Essential files only:** Generates `flake.nix`, `.envrc`, `.gitignore`, and language-specific helpers (like `scripts.nix` for Rust)
-- **LSP Multiplexer support:** The Rust template includes [lspmux](https://github.com/nix-community/lspmux) integration for better IDE performance
+- **Essential files only:** Generates `flake.nix`, `.envrc` and `.gitignore`
 
 ## Supported Languages
 
 - `agnostic` - Generic language-agnostic flake
-- `rust` - Rust with [fenix](https://github.com/nix-community/fenix) toolchain and lspmux
+- `rust` - Rust with [fenix](https://github.com/nix-community/fenix) toolchain
 
 ## Usage
 
@@ -40,8 +39,7 @@ flake-gen -c rust my-project
 ### Generated Files
 
 **Rust:**
-- `flake.nix` - Nix flake with fenix toolchain and lspmux
-- `scripts.nix` - Helper scripts for managing lspmux (start/stop/status)
+- `flake.nix` - Nix flake with fenix toolchain
 - `.envrc` - direnv configuration
 - `.gitignore` - Common ignores for Rust/Nix projects
 
@@ -52,7 +50,7 @@ flake-gen -c rust my-project
 
 ### File Collision Handling
 
-- If `flake.nix` or `scripts.nix` already exists, creates `flake_1.nix`, `flake_2.nix`, etc.
+- If `flake.nix` already exists, creates `flake_1.nix`, `flake_2.nix`, etc.
 - If `.envrc` or `.gitignore` already exists, appends the new content
 
 ## Installation

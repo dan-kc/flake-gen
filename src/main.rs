@@ -80,19 +80,6 @@ fn main() -> Result<(), Error> {
     write_file(&flake_path, &flake_content)?;
     format_flake(&flake_path)?;
 
-    // Read and write scripts.nix (only for Rust)
-    if cli.lang == Language::Rust {
-        let scripts_template =
-            read_template(&format!("{}/scripts.nix.template", lang_templates_dir))?;
-        let scripts_content = if cli.comments {
-            scripts_template
-        } else {
-            strip_comments(&scripts_template)
-        };
-        let scripts_path = get_unique_path(&base_path, "scripts", "nix");
-        write_file(&scripts_path, &scripts_content)?;
-    }
-
     // Read and append .gitignore
     let gitignore_template = read_template(&format!("{}/gitignore.template", lang_templates_dir))?;
     let gitignore_content = if cli.comments {
@@ -107,39 +94,7 @@ fn main() -> Result<(), Error> {
     let envrc_path = base_path.join(".envrc");
     append_to_file(&envrc_path, "use flake . -Lv")?;
 
-    if cli.lang == Language::Rust && !is_git_repo(&base_path) {
-        println!("Warning: The rust template requires a git repository for the helper scripts.");
-        print!("Initialize a git repository? [y/N] ");
-        std::io::stdout().flush()?;
-
-        let mut input = String::new();
-        std::io::stdin().read_line(&mut input)?;
-
-        if input.trim().eq_ignore_ascii_case("y") {
-            let status = Command::new("git")
-                .arg("init")
-                .current_dir(&base_path)
-                .status()?;
-
-            if status.success() {
-                println!("Initialized git repository.");
-                println!("Run `git add .` to track the flake files (required for Nix flakes).");
-            } else {
-                println!("Failed to initialize git repository.");
-            }
-        }
-    }
-
     Ok(())
-}
-
-fn is_git_repo(path: &PathBuf) -> bool {
-    Command::new("git")
-        .args(["rev-parse", "--git-dir"])
-        .current_dir(path)
-        .output()
-        .map(|output| output.status.success())
-        .unwrap_or(false)
 }
 
 fn read_template(path: &str) -> Result<String, Error> {
@@ -289,15 +244,10 @@ mod tests {
             )
         };
 
-        // Compare scripts
-        let expected_scripts = temp_dir.path().join("scripts.nix");
-        let actual_scripts = tests_dir.join("scripts.nix");
-        if let Some(diff_content) = diff(actual_scripts, expected_scripts) {
-            panic!(
-                "Generated scripts.nix with comments for rust doesn't match expected.\nDiff:\n{}",
-                diff_content
-            )
-        };
+        assert!(
+            !temp_dir.path().join("scripts.nix").exists(),
+            "scripts.nix should not exist for rust"
+        );
 
         // Compare gitignore
         let expected_gitignore = temp_dir.path().join(".gitignore");

@@ -1,4 +1,4 @@
-# Rust development flake with fenix toolchain and lspmux
+# Rust development flake with fenix toolchain
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -23,8 +23,6 @@
         pkgs = import nixpkgs {
           inherit system overlays;
         };
-
-        scripts = import ./scripts.nix { inherit pkgs; };
 
         # Package configuration
         pname = "my-project"; # <- CHANGE
@@ -57,27 +55,7 @@
               # Nix tools
               nil
               nixfmt-rfc-style
-              # LSP multiplexer
-              lspmux
-            ]
-            ++ scripts;
-            shellHook = ''
-              start() {
-                command start
-                if [ -f "$(git rev-parse --show-toplevel)/.lspmux.port" ]; then
-                  export LSPMUX_PORT=$(cat "$(git rev-parse --show-toplevel)/.lspmux.port")
-                fi
-              }
-              stop() {
-                command stop
-                unset LSPMUX_PORT
-              }
-              ROOT="$(git rev-parse --show-toplevel)"
-              if [ -f "$ROOT/.lspmux.port" ] && [ -f "$ROOT/.lspmux.pid" ] && kill -0 $(cat "$ROOT/.lspmux.pid") 2>/dev/null; then
-                export LSPMUX_PORT=$(cat "$ROOT/.lspmux.port")
-              fi
-              status
-            '';
+            ];
           };
         packages.default = package;
       }
